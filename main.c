@@ -41,7 +41,6 @@ void parse_fail(const char *reason, const char *name)
 }
 
 Options parse_args(int argc, char *argv[])
-
 {
     Options res;
     res.position = NULL;
@@ -176,7 +175,7 @@ int main(int argc, char *argv[])
     }
     if (opt.mode == VERIFY)
     {
-        item_t *val = NULL;
+        u64 *val = NULL;
         unsigned size = 0;
         if (opt.position && !str_eq(opt.position, "-"))
             val = bi_from_string(opt.position, &size);

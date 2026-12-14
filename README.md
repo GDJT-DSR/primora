@@ -4,7 +4,7 @@
 
 ## 特性
 
-- 纯 C99，无第三方依赖；大整数按无符号整数数组存储，乘方用双倍宽累加器；
+- 纯 C99，无第三方依赖；固定 64 位 limb，乘方用双倍宽累加器；
 - Montgomery 表示 + CIOS 模乘，模乘和模幂全程不做除法；
 - 17976 个小素数试除，先取出大部分合数，减少模幂的次数；
 - 滑动窗口模幂，通过预计算减少模乘次数；
@@ -13,6 +13,14 @@
 ## 构建
 
 需要 CMake ≥ 3.15 和支持 C99 的编译器（GCC / Clang / MSVC）。
+
+默认使用 32 位乘法模拟 64×64→128；在支持的平台上可开启原生乘法：
+
+```bash
+cmake -S . -B build -DPRIMORA_UMUL_NATIVE=ON
+```
+
+原生模式在 GCC/Clang 上使用 `unsigned __int128`，MSVC x64 使用 `_umul128`。
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release

@@ -5,10 +5,14 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 
-project(primora DESCRIPTION "a verifier and generator of prime" LANGUAGES C)
+project(primora DESCRIPTION "a verifier and generator of primes" LANGUAGES C)
+
+
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    set(CMAKE_BUILD_TYPE "Release" CACHE STRING "Default Release" FORCE)
+endif()
 
 if(NOT MSVC)
-    # 覆盖 CMake Release 默认的 -O3；不绑定构建机 CPU，便于交叉编译和分发
     set(CMAKE_C_FLAGS_RELEASE "-O2 -DNDEBUG")
 endif()
 
@@ -17,12 +21,20 @@ file(GLOB SOURCES CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/*.c")
 # add_compile_options(-fsanitize=address -g)
 
 add_executable(primora "${SOURCES}")
+
+option(PRIMORA_UMUL_NATIVE "Use native 64*64 multiplication" OFF)
+if(PRIMORA_UMUL_NATIVE)
+    message(STATUS "use native 64*64 multiplication")
+    target_compile_definitions(primora PRIVATE PRIMORA_UMUL_NATIVE=1)
+else()
+    message(STATUS "use simulated 64*64 multiplication")
+endif()
+
 if(MSVC)
-    # 屏蔽 sscanf/fgets 等 CRT 函数的 C4996 警告
     target_compile_definitions(primora PRIVATE _CRT_SECURE_NO_WARNINGS)
 
     target_compile_options(primora PRIVATE
-        /utf-8                                   # 源文件是 UTF-8，里面有中文字符串
+        /utf-8
         $<$<CONFIG:Release>:/O2 /GL>
         $<$<CONFIG:Debug>:/Od /Zi>
     )
@@ -76,12 +88,13 @@ set_tests_properties(GenerateSmall PROPERTIES
     PASS_REGULAR_EXPRESSION "Result:"
 )
 
-add_test(NAME GenerateLarge COMMAND primora gen 1024 -s 6975 -o)
-set_tests_properties(GenerateLarge PROPERTIES
-    LABELS "gen;slow"
-    TIMEOUT 120
-    PASS_REGULAR_EXPRESSION "Result:"
+add_test(NAME GenerateKnown4096 COMMAND primora gen 1024 -s 6975 -o)
+set_tests_properties(GenerateKnown4096 PROPERTIES
+    LABELS "gen;slow;known"
+    TIMEOUT 600
+    PASS_REGULAR_EXPRESSION "Result:\n0x529e4"
 )
+
 add_test(NAME UsageNoArgs COMMAND primora)
 set_tests_properties(UsageNoArgs PROPERTIES
     LABELS "cli"

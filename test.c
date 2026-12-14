@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-int test(item_t *val, unsigned size, unsigned time)
+int test(u64 *val, unsigned size, unsigned time)
 {
     bi_size size_detail = bi_get_size(val, size);
     if (size_detail.limb == 0)
@@ -32,7 +32,7 @@ int test(item_t *val, unsigned size, unsigned time)
             return 0;
 
     mont_init(val, size);
-    item_t *tmp = bi_clone(val, size);
+    u64 *tmp = bi_clone(val, size);
     unsigned ms = mont_size;
 
     tmp[0] ^= 1u;
@@ -40,11 +40,11 @@ int test(item_t *val, unsigned size, unsigned time)
     unsigned count = end0_size.bits + end0_size.limb * ITEM_SIZE;
     // bi_rshift(tmp, end0_size, size);
 
-    item_t *ar = bi_create(2 * ms + 1);
-    item_t *a = bi_create(2 * ms + 1);
+    u64 *ar = bi_create(2 * ms + 1);
+    u64 *a = bi_create(2 * ms + 1);
     for (unsigned t = 0; t < time; ++t)
     {
-        item_t *va = NULL;
+        u64 *va = NULL;
         do
         {
             bi_random(ar, (bi_size){.limb = ms, .bits = 0});
@@ -92,7 +92,7 @@ char *gen(unsigned digs, unsigned time)
 {
     bi_size size = (bi_size){.limb = digs / (ITEM_SIZE / 4), .bits = 4 * (digs % (ITEM_SIZE / 4))};
     unsigned limbs = size.limb + 1;
-    item_t *result = bi_create(limbs);
+    u64 *result = bi_create(limbs);
     for (;;)
     {
         do
